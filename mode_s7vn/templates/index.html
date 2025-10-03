@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mode S7vn - Men's Apparel</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+        }
+        header {
+            background: #231f20;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            color: #c24645;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+        nav a:hover {
+            color: #c24645;
+        }
+        .hero {
+            background: url("https://via.placeholder.com/1600x400?text=Men's+Apparel+Banner") no-repeat center center;
+            background-size: cover;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 0px 2px 5px rgba(0,0,0,0.6);
+        }
+        .section {
+            padding: 40px;
+        }
+        .section h2 {
+            margin-bottom: 20px;
+            color: #231f20;
+        }
+        .categories, .featured {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card img {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+        .card h3 {
+            margin: 10px 0;
+            color: #c24645;
+        }
+        .card a {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 12px;
+            border: 1px solid #231f20;
+            text-decoration: none;
+            color: #231f20;
+            border-radius: 5px;
+        }
+        .card a:hover {
+            background: #c24645;
+            color: white;
+        }
+        footer {
+            margin-top: 50px;
+            padding: 15px;
+            text-align: center;
+            background: #231f20;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Mode S7vn</h1>
+        <nav>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        </nav>
+    </header>
+
+    <div class="hero">
+        Men's Apparel for Every Style
+    </div>
+
+    <!-- Categories Section -->
+    <div class="section">
+        <h2>Shop by Category</h2>
+        <div class="categories">
+            {% for c in categories %}
+            <div class="card">
+                <img src="{{ c['image'] or 'https://via.placeholder.com/200x150?text=Category' }}" alt="{{ c['name'] }}">
+                <h3>{{ c['name'] }}</h3>
+                <a href="{{ url_for('products', category_id=c['category_id']) }}">Shop Now</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Featured Products Section -->
+    <div class="section">
+        <h2>Featured Products</h2>
+        <div class="featured">
+            {% for p in featured %}
+            <div class="card">
+                <img src="{{ p['image'] or 'https://via.placeholder.com/200x200?text=Product' }}" alt="{{ p['name'] }}">
+                <h3>{{ p['name'] }}</h3>
+                <p>₱{{ "{:,.2f}".format(p['price']) }}</p>
+                <a href="{{ url_for('product_detail', product_id=p['product_id']) }}">View</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 Mode S7vn - Men's Apparel
+    </footer>
+</body>
+</html>

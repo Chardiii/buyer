@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.name }} - Mode S7vn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f9f9f9;
+        }
+        .container {
+            display: flex;
+            gap: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            margin: auto;
+        }
+        .image-box img {
+            width: 350px;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .details {
+            flex: 1;
+        }
+        .details h2 {
+            margin: 0;
+            color: #231f20;
+        }
+        .price {
+            font-size: 22px;
+            font-weight: bold;
+            color: #c24645;
+            margin: 10px 0;
+        }
+        .desc {
+            margin: 15px 0;
+            color: #555;
+        }
+        .meta {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #777;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 18px;
+            background: #231f20;
+            color: #fff;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background: #c24645;
+        }
+        .review-form {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .review {
+            border-bottom: 1px solid #ddd;
+            padding: 10px 0;
+        }
+        .stars {
+            color: #f4c542;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="image-box">
+            <img src="{{ product.image or '/static/default.png' }}" alt="{{ product.name }}">
+        </div>
+        <div class="details">
+            <h2>{{ product.name }}</h2>
+            <div class="price">₱{{ "{:,.2f}".format(product.price) }}</div>
+            
+            <!-- Show average rating with stars -->
+            <div class="meta">
+                ⭐ Average: 
+                <span class="stars">
+                    {% for i in range(avg_rating|round(0, 'floor')) %}
+                        ⭐
+                    {% endfor %}
+                </span>
+                ({{ "{:.1f}".format(avg_rating or 0) }}/5)
+            </div>
+
+            <div class="meta">Stock: {{ product.stock or 'N/A' }}</div>
+            <div class="desc">{{ product.description or 'No description available.' }}</div>
+            
+            <!-- Add to Cart -->
+            <a href="#" class="btn">🛒 Add to Cart</a>
+
+            <!-- Wishlist toggle -->
+            {% if session.get('user_id') %}
+                {% if in_wishlist %}
+                    <a href="{{ url_for('remove_from_wishlist', product_id=product.product_id) }}" class="btn">❌ Remove from Wishlist</a>
+                {% else %}
+                    <a href="{{ url_for('add_to_wishlist', product_id=product.product_id) }}" class="btn">❤️ Add to Wishlist</a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn">❤️ Login to Wishlist</a>
+            {% endif %}
+        </div>
+    </div>
+    <hr>
+
+    <h3>Customer Reviews</h3>
+
+    {% if session.get('user_id') %}
+    <form method="POST" class="review-form">
+        <label for="rating">Rating:</label>
+        <select name="rating" required>
+            <option value="">-- Select --</option>
+            {% for i in range(1,6) %}
+                <option value="{{ i }}">{{ i }} Star{{ 's' if i > 1 else '' }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <textarea name="comment" placeholder="Write your review..." rows="3" style="width:100%; padding:8px;" required></textarea><br><br>
+        <button type="submit" class="btn">Submit Review</button>
+    </form>
+    {% else %}
+    <p><a href="{{ url_for('login') }}">Login</a> to leave a review.</p>
+    {% endif %}
+
+    <div style="margin-top:20px;">
+        {% if reviews %}
+            {% for r in reviews %}
+                <div class="review">
+                    <strong>{{ r.username }}</strong><br>
+                    <span class="stars">
+                        {% for i in range(r.rating) %}
+                            ⭐
+                        {% endfor %}
+                    </span>
+                    ({{ r.rating }}/5)
+                    <p>{{ r.comment }}</p>
+                    <small>{{ r.created_at }}</small>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No reviews yet. Be the first to review!</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

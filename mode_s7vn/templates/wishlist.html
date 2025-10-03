@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Wishlist - Mode S7vn</title>
+    <style>
+        body { font-family: Arial; background:#f9f9f9; margin:20px; }
+        h2 { color:#231f20; }
+        .grid {
+            display:grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap:20px;
+        }
+        .card {
+            background:#fff;
+            border-radius:10px;
+            padding:15px;
+            text-align:center;
+            box-shadow:0 2px 6px rgba(0,0,0,0.1);
+        }
+        .card img {
+            width:150px; height:150px;
+            object-fit:cover;
+            border-radius:8px;
+        }
+        .price { color:#c24645; font-weight:bold; }
+        .btn {
+            display:inline-block;
+            margin-top:8px;
+            padding:8px 12px;
+            background:#231f20;
+            color:#fff;
+            border-radius:6px;
+            text-decoration:none;
+        }
+        .btn:hover { background:#c24645; }
+    </style>
+</head>
+<body>
+    <h2>My Wishlist ❤️</h2>
+
+    {% if items %}
+    <div class="grid">
+        {% for item in items %}
+        <div class="card">
+            <img src="{{ item.image or '/static/default.png' }}" alt="{{ item.name }}">
+            <h4>{{ item.name }}</h4>
+            <div class="price">₱{{ "{:,.2f}".format(item.price) }}</div>
+            <a href="{{ url_for('remove_from_wishlist', product_id=item.product_id) }}" class="btn">Remove ❌</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p>You haven’t added anything yet.</p>
+    {% endif %}
+</body>
+</html>

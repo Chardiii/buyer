@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Products - Mode S7vn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+
+        h2 {
+            color: #231f20;
+        }
+
+        /* Search + Filters */
+        form {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        form input, form select, form button {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        form button {
+            background: #c24645;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+
+        form button:hover {
+            background: #a83837;
+        }
+
+        /* Grid for product results */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .product-card:hover {
+            transform: scale(1.03);
+        }
+
+        .product-card img {
+            max-width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .product-card h3 {
+            font-size: 16px;
+            color: #231f20;
+            margin: 5px 0;
+        }
+
+        .product-card p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #c24645;
+        }
+
+        .buy-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #231f20;
+            color: #fff;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .buy-btn:hover {
+            background: #c24645;
+        }
+    </style>
+</head>
+<body>
+    <h2>🛍 Products</h2>
+
+    <!-- Search + Filter Form -->
+    <form method="get" action="{{ url_for('products') }}">
+        <input type="text" name="q" placeholder="Search products..." value="{{ q }}">
+
+        <select name="category">
+            <option value="">All Categories</option>
+            <option value="Shirts" {% if category=='Shirts' %}selected{% endif %}>Shirts</option>
+            <option value="Shoes" {% if category=='Shoes' %}selected{% endif %}>Shoes</option>
+            <option value="Accessories" {% if category=='Accessories' %}selected{% endif %}>Accessories</option>
+        </select>
+
+        <input type="number" name="min_price" placeholder="Min ₱" value="{{ min_price }}">
+        <input type="number" name="max_price" placeholder="Max ₱" value="{{ max_price }}">
+
+        <select name="size">
+            <option value="">Any Size</option>
+            <option value="S" {% if size=='S' %}selected{% endif %}>S</option>
+            <option value="M" {% if size=='M' %}selected{% endif %}>M</option>
+            <option value="L" {% if size=='L' %}selected{% endif %}>L</option>
+            <option value="XL" {% if size=='XL' %}selected{% endif %}>XL</option>
+        </select>
+
+        <select name="rating">
+            <option value="">Any Rating</option>
+            <option value="4" {% if rating=='4' %}selected{% endif %}>4★ & up</option>
+            <option value="3" {% if rating=='3' %}selected{% endif %}>3★ & up</option>
+            <option value="2" {% if rating=='2' %}selected{% endif %}>2★ & up</option>
+        </select>
+
+        <button type="submit">Filter</button>
+    </form>
+
+    <!-- Product Results -->
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <img src="{{ product.image_url or '/static/default.png' }}" alt="{{ product.name }}">
+            <h3>{{ product.name }}</h3>
+            <p class="price">₱{{ "{:,.2f}".format(product.price) }}</p>
+            <p>⭐ {{ product.rating or 0 }}/5</p>
+            <a href="{{ url_for('product_details', product_id=product.product_id) }}" class="buy-btn">View</a>
+        </div>
+        {% else %}
+        <p>No products found.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
